@@ -31,6 +31,21 @@
   "//": "https://tinytapeout.com/faq/#how-can-i-map-an-additional-external-clock-to-one-of-the-gpios",
   "CLOCK_PORT": "clk",
 
+  "//": "Async FIFO: a second, asynchronous read clock enters on uio_in[2]. The custom SDC defines",
+  "//": "both clocks (clk = write, uio_in[2] = read), declares them asynchronous and assigns each I/O",
+  "//": "to its own domain. CTS builds a tree for every clock defined in the SDC.",
+  "PNR_SDC_FILE": "dir::async_fifo.sdc",
+  "SIGNOFF_SDC_FILE": "dir::async_fifo.sdc",
+
+  "//": "Slew / fanout repair settings carried over from the sync FIFO tapeout on the same flow:",
+  "//": "larger repair margins, post-GRT repair, keep weak drive-1 buffers and clkdlybuf4s* cells out",
+  "//": "of fanout buffering, and force H-tree buffers every 20um so the CTS root doesn't overdrive.",
+  "DESIGN_REPAIR_MAX_SLEW_PCT": 40,
+  "RUN_POST_GRT_DESIGN_REPAIR": 1,
+  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 30,
+  "EXTRA_EXCLUDED_CELLS": ["sky130_fd_sc_hd__clkdlybuf4s*", "sky130_fd_sc_hd__clkbuf_1", "sky130_fd_sc_hd__buf_1"],
+  "CTS_DISTANCE_BETWEEN_BUFFERS": 20,
+
   "//": "Configuration docs: https://librelane.readthedocs.io/en/latest/reference/configuration.html",
 
   "//": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",

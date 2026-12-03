@@ -1,11 +1,14 @@
 /*
- * Copyright (c) 2024 Your Name
+ * Copyright (c) 2026 Avronil
  * SPDX-License-Identifier: Apache-2.0
  */
 
 `default_nettype none
 
-module tt_um_example (
+// Asynchronous FIFO for Tiny Tapeout.
+//   Write clock : clk        (Tiny Tapeout system clock)
+//   Read clock  : uio_in[2]  (external clock on a bidirectional pin)
+module tt_um_basuavronil_async_fifo (
     input  wire [7:0] ui_in,    // Dedicated inputs
     output wire [7:0] uo_out,   // Dedicated outputs
     input  wire [7:0] uio_in,   // IOs: Input path
@@ -16,12 +19,29 @@ module tt_um_example (
     input  wire       rst_n     // reset_n - low to reset
 );
 
-  // All output pins must be assigned. If not used, assign to 0.
-  assign uo_out  = ui_in + uio_in;  // Example: ou_out is the sum of ui_in and uio_in
-  assign uio_out = 0;
-  assign uio_oe  = 0;
+    wire empty;
+    wire full;
 
-  // List all unused inputs to prevent warnings
-  wire _unused = &{ena, clk, rst_n, 1'b0};
+    async_fifo fifo_inst (
+        .clk_wr (clk),
+        .clk_rd (uio_in[2]),
+        .rst_n  (rst_n),
+        .wr_en  (uio_in[0]),
+        .rd_en  (uio_in[1]),
+        .d_in   (ui_in),
+        .d_out  (uo_out),
+        .empty  (empty),
+        .full   (full)
+    );
+
+    // uio[0] WR_EN (in), uio[1] RD_EN (in), uio[2] RD_CLK (in),
+    // uio[3] EMPTY (out), uio[4] FULL (out), uio[7:5] unused (in)
+    assign uio_out = {3'b000, full, empty, 3'b000};
+    assign uio_oe  = 8'b0001_1000;
+
+    // List all unused inputs to prevent warnings
+    wire _unused = &{ena, uio_in[7:3], 1'b0};
 
 endmodule
+
+`default_nettype wire

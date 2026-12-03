@@ -1,8 +1,16 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
-# Tiny Tapeout Verilog Project Template
+# 8-bit Asynchronous FIFO — Tiny Tapeout (SKY130)
 
-- [Read the documentation for project](docs/info.md)
+A 16-entry, 8-bit dual-clock FIFO with Gray-code pointer synchronization.
+
+- Write clock: `clk`, read clock: `uio[2]`
+- Data in on `ui[7:0]`, data out on `uo[7:0]`
+- `WR_EN` / `RD_EN` on `uio[0]` / `uio[1]`, `EMPTY` / `FULL` flags on `uio[3]` / `uio[4]`
+- Two-clock timing constraints in [src/async_fifo.sdc](src/async_fifo.sdc)
+
+
+- [Read the documentation for this project](docs/info.md)
 
 ## What is Tiny Tapeout?
 

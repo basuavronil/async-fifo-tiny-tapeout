@@ -1,6 +1,6 @@
 // Corrected Asynchronous FIFO Module (tapeout-oriented)
 module async_fifo (
-    input clk_rd, clk_wr, wr_en, rd_en, rst,
+    input clk_rd, clk_wr, wr_en, rd_en, rst,  
     input [7:0] d_in,  
     output reg empty, full 
     output reg [7:0] d_out    

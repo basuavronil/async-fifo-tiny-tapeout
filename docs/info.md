@@ -15,7 +15,7 @@ Internals:
 - **FULL** is computed in the write domain: the next Gray write pointer equals the synchronized Gray read pointer with its two most significant bits inverted.
 - **EMPTY** is computed in the read domain: the next Gray read pointer equals the synchronized Gray write pointer.
 - Both flags are registered and *pessimistic*: they assert immediately, but deassert only once the other domain's pointer has been synchronized (2-3 cycles of the observing clock). The FIFO can therefore never overflow or underflow.
-- **Reset:** `rst_n` is an active-low asynchronous reset. Each domain has its own reset synchronizer (asynchronous assert, synchronous deassert), so **both clocks must be running** for reset to release.
+- **Reset:** `rst_n` is an active-low asynchronous reset. Each domain has its own reset synchronizer (asynchronous assert, synchronous deassert): two rising-edge stages followed by a falling-edge stage, so the reset is released half a clock period away from the active edge. **Both clocks must be running** for reset to release.
 
 Operations:
 

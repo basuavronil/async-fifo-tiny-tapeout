@@ -38,18 +38,33 @@ module async_fifo (
     // ------------------------------------------------------------------
     // Reset synchronizers (async assert, sync deassert), one per domain
     // ------------------------------------------------------------------
-    reg rstff1_wr, rstff2_wr, rstff1_rd, rstff2_rd;
-    wire rst_wr_n = rstff2_wr;
-    wire rst_rd_n = rstff2_rd;
+    // Two rising-edge stages resolve metastability; a third, falling-edge
+    // stage releases the domain's reset half a clock period away from the
+    // rising edge, so the reset-removal check on every flop has ~T/2 of
+    // margin instead of racing the same edge (which failed hold/removal at
+    // the tt/ff corners).
+    reg rstff1_wr, rstff2_wr, rstff3_wr, rstff1_rd, rstff2_rd, rstff3_rd;
+    wire rst_wr_n = rstff3_wr;
+    wire rst_rd_n = rstff3_rd;
 
     always @(posedge clk_wr or negedge rst_n) begin
         if (!rst_n) {rstff2_wr, rstff1_wr} <= 2'b00;
         else        {rstff2_wr, rstff1_wr} <= {rstff1_wr, 1'b1};
     end
 
+    always @(negedge clk_wr or negedge rst_n) begin
+        if (!rst_n) rstff3_wr <= 1'b0;
+        else        rstff3_wr <= rstff2_wr;
+    end
+
     always @(posedge clk_rd or negedge rst_n) begin
         if (!rst_n) {rstff2_rd, rstff1_rd} <= 2'b00;
         else        {rstff2_rd, rstff1_rd} <= {rstff1_rd, 1'b1};
+    end
+
+    always @(negedge clk_rd or negedge rst_n) begin
+        if (!rst_n) rstff3_rd <= 1'b0;
+        else        rstff3_rd <= rstff2_rd;
     end
 
     // ------------------------------------------------------------------
